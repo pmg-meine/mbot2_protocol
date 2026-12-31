@@ -1,0 +1,80 @@
+[
+  {
+    "case": "unoffered selection",
+    "scenario": "local",
+    "path": "/0/message/params/versions",
+    "value": ["0.2.0"]
+  },
+  {
+    "case": "wrong result for scan start",
+    "scenario": "discovery",
+    "path": "/3/message/result",
+    "value": {}
+  },
+  {
+    "case": "reply from wrong participant",
+    "scenario": "local",
+    "path": "/1/from",
+    "value": "broker"
+  },
+  {
+    "case": "unknown request ID",
+    "scenario": "local",
+    "path": "/1/message/id",
+    "value": "foreign"
+  },
+  {
+    "case": "stale subscription",
+    "scenario": "monitor",
+    "path": "/20/message/params/subscriptionId",
+    "value": "retired"
+  },
+  {
+    "case": "skipped native approval",
+    "scenario": "upload-confirmed",
+    "path": "/15/message/params/state",
+    "value": "transferring"
+  },
+  {
+    "case": "decreasing progress",
+    "scenario": "upload-confirmed",
+    "path": "/18/message/params/transferredBytes",
+    "value": 1
+  },
+  {
+    "case": "character count instead of UTF-8 bytes",
+    "scenario": "upload-confirmed",
+    "path": "/17/message/params/totalBytes",
+    "value": 17
+  },
+  {
+    "case": "changed source on retry",
+    "scenario": "upload-unverified",
+    "path": "/24/message/params/source",
+    "value": "print(2)"
+  },
+  {
+    "case": "cross-session join",
+    "scenario": "pairing",
+    "path": "/4/message/params/sessionId",
+    "value": "other-room"
+  },
+  {
+    "case": "superseded pairing token",
+    "scenario": "pairing",
+    "path": "/4/message/params/pairingToken",
+    "value": "ZXhhbXBsZS1wYWlyaW5nLXRva2VuLTE"
+  },
+  {
+    "case": "resume with client credential as bridge",
+    "scenario": "resume",
+    "path": "/11/message/params/resumeToken",
+    "value": "ZXhhbXBsZS1jbGllbnQtcHJpdmF0ZS0x"
+  },
+  {
+    "case": "resume credential not rotated",
+    "scenario": "resume",
+    "path": "/12/message/result/resumeToken",
+    "value": "ZXhhbXBsZS1icmlkZ2UtcHJpdmF0ZS0x"
+  }
+]
