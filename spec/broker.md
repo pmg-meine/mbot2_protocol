@@ -13,6 +13,14 @@ terminal server address. Never identify, merge or authorize sessions by IP.
 Each session has one controlling client and at most one bridge. A bridge
 must not share one physical robot with another session.
 
+Keep the browser and native listeners separate on both WS and WSS.
+Only the [loopback listener](architecture.md) accepts client creation
+and client resume. Only the native listener accepts bridge join and
+bridge resume. Validate the [advertised endpoint](pairing.md) against
+the configured external transport, including when a proxy terminates TLS.
+Return that exact URL on creation and renewal. Enabling local browser WS
+does not enable a LAN listener.
+
 | Broker method | Caller and effect |
 | --- | --- |
 | `session.create` | Unbound local client offers `versions`. Allocate a session and return binding plus `pairing` |
@@ -59,6 +67,12 @@ application traffic unchanged. Do not mix pending maps across sessions
 even if IDs or addresses match.
 
 ## Recovery and expiry
+
+Retain each role's original endpoint with its private resume credential.
+Reconnect only to that exact scheme, host and port and repeat endpoint,
+peer and transport checks. The broker MUST enforce the original listener
+role and transport on resume. A change of endpoint requires fresh pairing.
+Never send a resume token to a replacement endpoint.
 
 Set an absolute session lifetime at creation (at most 86,400 seconds) and
 a configurable grace of 1–600 seconds. The broker's clock is authoritative.

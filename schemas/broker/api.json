@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://pmg-meine.github.io/mbot2_protocol/0.1.0/schemas/broker/api.json",
+  "$id": "https://pmg-meine.github.io/mbot2_protocol/0.2.0/schemas/broker/api.json",
   "$defs": {
     "status": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "sessionId": {"$ref": "../common/types.json#/$defs/id"},
-        "version": {"const": "0.1.0"},
+        "version": {"const": "0.2.0"},
         "graceSeconds": {"type": "integer", "minimum": 1, "maximum": 600},
         "expiresIn": {"type": "integer", "minimum": 1, "maximum": 86400},
         "maxMessageBytes": {"$ref": "../common/types.json#/$defs/messageBytes"},
@@ -27,7 +27,7 @@
       "additionalProperties": false,
       "properties": {
         "sessionId": {"$ref": "../common/types.json#/$defs/id"},
-        "version": {"const": "0.1.0"},
+        "version": {"const": "0.2.0"},
         "graceSeconds": {"type": "integer", "minimum": 1, "maximum": 600},
         "expiresIn": {"type": "integer", "minimum": 1, "maximum": 86400},
         "maxMessageBytes": {"$ref": "../common/types.json#/$defs/messageBytes"},
@@ -63,7 +63,7 @@
       "additionalProperties": false,
       "properties": {
         "sessionId": {"$ref": "../common/types.json#/$defs/id"},
-        "version": {"const": "0.1.0"},
+        "version": {"const": "0.2.0"},
         "graceSeconds": {"type": "integer", "minimum": 1, "maximum": 600},
         "expiresIn": {"type": "integer", "minimum": 1, "maximum": 86400},
         "maxMessageBytes": {"$ref": "../common/types.json#/$defs/messageBytes"},
@@ -87,7 +87,7 @@
       "additionalProperties": false,
       "properties": {
         "sessionId": {"$ref": "../common/types.json#/$defs/id"},
-        "version": {"const": "0.1.0"},
+        "version": {"const": "0.2.0"},
         "graceSeconds": {"type": "integer", "minimum": 1, "maximum": 600},
         "expiresIn": {"type": "integer", "minimum": 1, "maximum": 86400},
         "maxMessageBytes": {"$ref": "../common/types.json#/$defs/messageBytes"},

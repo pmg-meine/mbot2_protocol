@@ -1,4 +1,4 @@
-# mBot2 application protocol 0.1.0
+# mBot2 application protocol 0.2.0
 
 A web client controls one mBot2 through a native bridge. The same JSON-RPC
 messages work in a local web view and through a classroom or home broker.
@@ -6,7 +6,8 @@ This repository specifies the application interface above the original
 CyberPi firmware. It contains no transport code or device drivers.
 
 Start with the [local handshake](examples/scenarios/local.json) or follow
-[computer-initiated pairing](examples/scenarios/pairing.json) through the
+computer-initiated pairing over [WS](examples/scenarios/resume-ws.json)
+or [WSS](examples/scenarios/resume.json) through reconnection and the
 first robot status query. Each trace includes the actual wire messages.
 
 | Implementing | Read |
@@ -16,14 +17,44 @@ first robot status query. Each trace includes the actual wire messages.
 | Remote participant | [Sessions and routing](spec/broker.md), [QR and manual pairing](spec/pairing.md) |
 | Release integration | [Compatibility and model generation](spec/versioning.md), [changelog](CHANGELOG.md) |
 
+## Deployment
+
+The PMG Digital Toolbox stays on HTTPS. Configure the two WebSocket
+endpoints independently. These examples use the default ports.
+
+| Installation | Browser → broker | iPad → broker |
+| --- | --- | --- |
+| Trusted home | `ws://127.0.0.1:8765` | `ws://192.168.1.23:8766` |
+| Isolated classroom | `ws://127.0.0.1:8765` | `ws://10.0.0.15:8766` |
+| Encrypted | `wss://localhost:8765` | `wss://broker.school.example:8766` |
+
+- **Home.** A student installs the broker on their computer, configures its
+  reachable LAN address, opens the hosted application and scans its QR code
+  on an iPad on the same explicitly trusted network.
+- **Classroom.** The administrator explicitly enables WS on a trusted,
+  isolated classroom network. One broker on the terminal server serves
+  independent browser sessions. Each student creates a separate session
+  and pairs their own iPad. Neither WS installation requires certificates.
+- **Encrypted.** Keep existing WSS configurations with trusted certificates
+  matching each endpoint. Use WSS on shared or untrusted networks.
+
+WS exposes credentials and traffic to interception and modification.
+See the [trust boundaries](spec/architecture.md) and
+[endpoint checks](spec/pairing.md). Consumers MUST verify browser support,
+mixed content policy and local network permissions for WebSockets from
+the HTTPS page to loopback. Report blocked connections. Never automatically
+retry WSS as WS.
+
 ## Use the bundle
 
-Pin the reviewed release commit for `v0.1.0` when tagged. Keep the entire
-[schemas directory](schemas/) together and register each document by its
+Pin the reviewed release commit for `v0.2.0` when tagged.
+[Older consumers](spec/versioning.md) may reject WS before joining.
+Keep the [schemas directory](schemas/) together and register each document by its
 absolute `$id` locally. No schema download is required. Validate a message
 against [message.json](schemas/message.json), then check the exact response
 type using the outstanding request as described in the [profile](spec/overview.md).
-Use [pairing-v1.json](schemas/broker/pairing-v1.json) separately for QR data.
+For QR data use [pairing-v1.json](schemas/broker/pairing-v1.json) and
+the [runtime endpoint checks](spec/pairing.md).
 Use the [fixtures](examples/) directly in any language.
 
 ## Verify locally

@@ -6,6 +6,11 @@ profile using [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12)
 The schemas define message shapes. The specification additionally governs
 roles, byte lengths, timing, correlation and state transitions.
 
+The same JSON-RPC objects, limits, authorization and lifecycle apply over
+WS and WSS. Select the [transport](architecture.md) before negotiation.
+Only the endpoint URL carries the scheme. Apply [pairing validation](pairing.md)
+to standalone QR/manual data and to pairing objects in broker results.
+
 ## One object per message
 
 Send UTF-8 JSON without a BOM. Reject malformed encoding, duplicate object

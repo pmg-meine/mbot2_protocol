@@ -1,8 +1,9 @@
 [
   {
+    "endpoint": "wss://localhost:8765",
     "from": "client",
     "to": "broker",
-    "message": {"jsonrpc": "2.0", "id": "r1", "method": "session.create", "params": {"versions": ["0.1.0"]}}
+    "message": {"jsonrpc": "2.0", "id": "r1", "method": "session.create", "params": {"versions": ["0.2.0"]}}
   },
   {
     "from": "broker",
@@ -12,7 +13,7 @@
       "id": "r1",
       "result": {
         "sessionId": "room-7",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "graceSeconds": 60,
         "expiresIn": 3600,
         "maxMessageBytes": 262144,
@@ -52,13 +53,14 @@
     }
   },
   {
+    "endpoint": "wss://room1.school.example:8766",
     "from": "bridge",
     "to": "broker",
     "message": {
       "jsonrpc": "2.0",
       "id": "r5",
       "method": "session.join",
-      "params": {"sessionId": "room-7", "versions": ["0.1.0"], "pairingToken": "ZXhhbXBsZS1wYWlyaW5nLXRva2VuLTI"}
+      "params": {"sessionId": "room-7", "versions": ["0.2.0"], "pairingToken": "ZXhhbXBsZS1wYWlyaW5nLXRva2VuLTI"}
     }
   },
   {
@@ -69,7 +71,7 @@
       "id": "r5",
       "result": {
         "sessionId": "room-7",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "graceSeconds": 60,
         "expiresIn": 3600,
         "maxMessageBytes": 262144,
@@ -94,7 +96,7 @@
       "id": "r8",
       "method": "bridge.hello",
       "params": {
-        "versions": ["0.1.0"],
+        "versions": ["0.2.0"],
         "limits": {"maxMessageBytes": 262144},
         "component": {"name": "Toolbox", "version": "2.1", "platform": "web"}
       }
@@ -107,7 +109,7 @@
       "jsonrpc": "2.0",
       "id": "r8",
       "result": {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "limits": {"maxMessageBytes": 262144},
         "component": {"name": "Bridge", "version": "1.0", "platform": "iPadOS"},
         "capabilities": {
@@ -129,6 +131,7 @@
     }
   },
   {
+    "endpoint": "wss://room1.school.example:8766",
     "from": "bridge",
     "to": "broker",
     "message": {
@@ -137,7 +140,7 @@
       "method": "session.resume",
       "params": {
         "sessionId": "room-7",
-        "versions": ["0.1.0"],
+        "versions": ["0.2.0"],
         "role": "bridge",
         "resumeToken": "ZXhhbXBsZS1icmlkZ2UtcHJpdmF0ZS0x"
       }
@@ -151,7 +154,7 @@
       "id": "r12",
       "result": {
         "sessionId": "room-7",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "graceSeconds": 60,
         "expiresIn": 3580,
         "maxMessageBytes": 262144,
@@ -176,7 +179,7 @@
       "id": "r15",
       "method": "bridge.hello",
       "params": {
-        "versions": ["0.1.0"],
+        "versions": ["0.2.0"],
         "limits": {"maxMessageBytes": 262144},
         "component": {"name": "Toolbox", "version": "2.1", "platform": "web"}
       }
@@ -189,7 +192,7 @@
       "jsonrpc": "2.0",
       "id": "r15",
       "result": {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "limits": {"maxMessageBytes": 262144},
         "component": {"name": "Bridge", "version": "1.0", "platform": "iPadOS"},
         "capabilities": {

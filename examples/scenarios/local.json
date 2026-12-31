@@ -20,7 +20,7 @@
       "jsonrpc": "2.0",
       "id": "r1",
       "result": {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "limits": {"maxMessageBytes": 262144},
         "component": {"name": "Bridge", "version": "1.0", "platform": "iPadOS"},
         "capabilities": {
