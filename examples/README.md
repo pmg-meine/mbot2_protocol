@@ -25,6 +25,33 @@ and physical device observations are implicit in the next event.
 The [WS](pairing-ws.json) and [WSS](pairing.json) payloads and all
 credentials are illustrative test data. Never use them for real connections.
 
+## Classroom v1
+
+Use the [classroom rules](../spec/classroom.md) and [schemas](../schemas/classroom/).
+All addresses and names in these cases are synthetic.
+
+- Compact [school-v1.json](classroom/school-v1.json) to UTF-8 for one QR.
+  [Selection](classroom/selection.json) gives local interface matches,
+  exact SSID decisions and simulated connections as described below.
+- [Browser](classroom/browser.json) and [iPad](classroom/ipad.json) are
+  independent arrays of two wire messages, request then success for room A.
+- [Failures](classroom/failures.json) gives a listener, optional initial
+  broker/socket state, request, expected response and retry decision.
+  Default to a fresh socket on a room A broker with space available.
+- [Retry](classroom/retry.json) pairs each event or error code with the
+  next delay in seconds before jitter. Use a fake clock and zero jitter.
+  A null delay means no pending attempt.
+- For [invalid schools](classroom/invalid-schools.json) parse `raw` as the
+  literal QR text when present. Otherwise add or replace the member at
+  `path` with `value` in a fresh school example. For [invalid registrations](classroom/invalid-registration.json)
+  do the same in the named `source` exchange. Reject at schema or runtime validation.
+- [Lifecycle](classroom/lifecycle.json) lists steps as
+  `[action, expectedRows, expectedOnlineClients]`. Start empty. A number
+  advances through that many total entries of the named hardware
+  [scenario](scenarios/). A string records a successful registration,
+  socket close, stale timeout, broker restart or end of failed hardware
+  recovery. Only actual RPC objects go on the wire.
+
 ## Shared endpoint checks
 
 Run these JSON cases unchanged in TypeScript, Python and Swift. Follow

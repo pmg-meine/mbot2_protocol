@@ -15,6 +15,7 @@ first robot status query. Each trace includes the actual wire messages.
 | Any participant | [Architecture](spec/architecture.md), [wire profile](spec/overview.md), [lifecycle](spec/lifecycle.md), [errors](spec/errors.md) |
 | Client and bridge | [Negotiation](spec/bridge.md), [discovery and connection](spec/robot.md), [upload](spec/program.md), [console](spec/console.md) |
 | Remote participant | [Sessions and routing](spec/broker.md), [QR and manual pairing](spec/pairing.md) |
+| Classroom deployment | [School setup and registration v1](spec/classroom.md), [shared classroom fixtures](examples/classroom/) |
 | Release integration | [Compatibility and model generation](spec/versioning.md), [changelog](CHANGELOG.md) |
 
 ## Deployment
@@ -45,6 +46,16 @@ mixed content policy and local network permissions for WebSockets from
 the HTTPS page to loopback. Report blocked connections. Never automatically
 retry WSS as WS.
 
+## Optional classroom presence
+
+The [classroom v1 extension](spec/classroom.md) lets a teacher see standalone
+simulator tabs and unpaired iPads without creating hardware sessions. Deploy
+the [demo profile](examples/classroom/school-v1.json) on two terminal servers
+and issue one school QR. Each server selects its room by local address.
+Chrome uses loopback. The iPad matches Wi-Fi locally and asks which room to
+join. Registration works without a robot and pauses during explicit hardware
+pairing and recovery. Hardware-only clients need no changes.
+
 ## Use the bundle
 
 Pin the reviewed release commit for `v0.2.0` when tagged.
@@ -53,8 +64,10 @@ Keep the [schemas directory](schemas/) together and register each document by it
 absolute `$id` locally. No schema download is required. Validate a message
 against [message.json](schemas/message.json), then check the exact response
 type using the outstanding request as described in the [profile](spec/overview.md).
-For QR data use [pairing-v1.json](schemas/broker/pairing-v1.json) and
+For hardware QR data use [pairing-v1.json](schemas/broker/pairing-v1.json) and
 the [runtime endpoint checks](spec/pairing.md).
+For classroom v1 use the separate [school](schemas/classroom/school-v1.json)
+and [registration](schemas/classroom/registration-v1.json) schemas.
 Use the [fixtures](examples/) directly in any language.
 
 ## Verify locally

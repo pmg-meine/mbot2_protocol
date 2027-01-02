@@ -1,0 +1,15 @@
+[
+  {"case":"browser supplies room", "source":"browser", "path":"/0/params/roomId", "value":"room-b"},
+  {"case":"privacy leak", "source":"ipad", "path":"/0/params/ssid", "value":"Demo-Students"},
+  {"case":"tracking ID", "source":"ipad", "path":"/0/params/deviceId", "value":"device"},
+  {"case":"unexpected version type", "source":"browser", "path":"/0/params/version", "value":"1"},
+  {"case":"ID case mismatch", "source":"ipad", "path":"/1/result/roomId", "value":"Room-a"},
+  {"case":"wrong school returned", "source":"ipad", "path":"/1/result/schoolId", "value":"other"},
+  {"case":"wrong RPC ID", "source":"browser", "path":"/1/id", "value":"r2"},
+  {"case":"wrong version returned", "source":"ipad", "path":"/1/result/version", "value":2},
+  {"case":"empty room ID", "source":"browser", "path":"/1/result/roomId", "value":""},
+  {"case":"missing school ID", "source":"browser", "path":"/1/result/schoolId", "value":null},
+  {"case":"blank room name", "source":"browser", "path":"/1/result/roomName", "value":" "},
+  {"case":"hardware secret", "source":"browser", "path":"/1/result/pairingToken", "value":"forbidden"},
+  {"case":"mixed envelope", "source":"ipad", "path":"/1/method", "value":"classroom.register"}
+]

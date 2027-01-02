@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pmg-meine.github.io/mbot2_protocol/classroom/v1/school-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "version", "id", "name", "wifi_ssids", "classrooms"],
+  "properties": {
+    "type": {"const": "mbot2-school"},
+    "version": {"const": 1},
+    "id": {"$ref": "#/$defs/id"},
+    "name": {"$ref": "#/$defs/name"},
+    "wifi_ssids": {
+      "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/name", "maxLength": 32}
+    },
+    "classrooms": {
+      "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/room"}
+    }
+  },
+  "$defs": {
+    "profiles": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#"}
+    },
+    "id": {
+      "$ref": "https://pmg-meine.github.io/mbot2_protocol/0.2.0/schemas/common/types.json#/$defs/id",
+      "maxLength": 64
+    },
+    "name": {
+      "type": "string", "minLength": 1, "maxLength": 128,
+      "pattern": "\\S",
+      "not": {"pattern": "[\\u0000-\\u001f\\u007f-\\u009f\\ud800-\\udfff]"}
+    },
+    "room": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "broker"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/name"},
+        "broker": {"$ref": "https://pmg-meine.github.io/mbot2_protocol/0.2.0/schemas/common/types.json#/$defs/bridgeEndpoint"}
+      }
+    }
+  }
+}

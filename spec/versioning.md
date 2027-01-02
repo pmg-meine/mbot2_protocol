@@ -43,6 +43,17 @@ version only when the complete older contract is supported. A 0.2.0-only
 peer cannot negotiate with a 0.1.0-only peer, even on WSS. Never change
 the transport to resolve a version mismatch.
 
+## Optional classroom extension
+
+[Classroom v1](classroom.md) versions its school QR and registration RPC
+independently of hardware 0.2.0. Pin the reviewed commit containing
+[both classroom schemas](../schemas/classroom/) and their
+[fixtures](../examples/classroom/) alongside the referenced 0.2.0 common
+types. A hardware-only pin may predate these files. Install broker support
+first or handle an older broker's unknown-method reply by disabling automatic
+presence. Do not add classroom versions to hardware offers, require
+registration before pairing or use registration to infer hardware support.
+
 ## Pinning and model generation
 
 Pin protocol `0.2.0` (release tag `v0.2.0` once published) and record its

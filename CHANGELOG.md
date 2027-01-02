@@ -1,5 +1,12 @@
 # Changelog
 
+## Classroom extension v1
+
+- Added optional school profile QR v1 and socket-bound classroom registration
+  v1 on existing listeners, including room selection, retry and hardware handoff.
+- Added independent schemas, shared fixtures and offline conformance checks.
+  Hardware 0.2.0, pairing v1, WebKit and legacy session negotiation are unchanged.
+
 ## 0.2.0
 
 - Allow certificate-free WS on browser loopback and explicitly trusted

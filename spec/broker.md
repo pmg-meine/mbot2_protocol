@@ -50,8 +50,13 @@ for a replacement, clear old application resources and negotiate afresh.
 
 ## Routing
 
-Reserve `session.*` for broker control. Never forward it. Before binding
-accept only the appropriate create, join or resume request. After binding
+An extension-aware broker may dispatch an initial `classroom.register` to
+the separate [presence flow](classroom.md). Never forward it or switch
+between a presence socket and a hardware session.
+
+Reserve `session.*` for broker control. Never forward it. On a hardware
+socket before binding accept only the appropriate create, join or resume
+request. After binding
 allow only control for that session and role. A paired client sends requests
 to its bridge. The bridge sends matching responses and application events
 back. Reject role spoofing and forged broker events. Require a new successful

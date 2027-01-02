@@ -71,6 +71,8 @@ Only console data may be dropped on a live channel, with accounting.
 
 Register the schema files by their versioned identifiers and resolve relative
 references from each document's `$id`. These identifiers need no HTTP server.
+Select the [classroom v1 schema](classroom.md#registration-exchange) separately
+for optional presence traffic. For hardware traffic,
 [message.json](../schemas/message.json) checks exact request and event
 shapes, errors and the union of possible successes. Each API file is a
 library of `$defs`. Select `<method>.params` for the parameter object and

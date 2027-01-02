@@ -1,0 +1,21 @@
+{
+  "interfaces": [
+    {"addresses":["127.0.0.1","::1","0.0.0.0","::","10.10.1.20","::ffff:10.10.1.20"], "matches":["room-a"]},
+    {"addresses":["10.10.1.21"], "matches":["room-b"]},
+    {"addresses":["10.10.1.22"], "matches":[]},
+    {"addresses":["10.10.1.20","10.10.1.21"], "matches":["room-a","room-b"]}
+  ],
+  "network": [
+    {"ssid":"Demo-Staff", "offerRooms":true},
+    {"ssid":"Demo-Students", "offerRooms":true},
+    {"ssid":"demo-students", "offerRooms":false},
+    {"ssid":"Demo-Students ", "offerRooms":false},
+    {"ssid":null, "offerRooms":false}
+  ],
+  "connections": [
+    {"endpoint":"wss://school.example:8766","resolved":["10.10.1.20"],"peer":"10.10.1.20","port":8766,"allowed":true},
+    {"endpoint":"wss://school.example:8766","resolved":["10.10.1.20","203.0.113.1"],"peer":"10.10.1.20","port":8766,"allowed":false},
+    {"endpoint":"ws://school.example:8766","resolved":["10.10.1.20"],"peer":"10.10.1.21","port":8766,"allowed":false},
+    {"endpoint":"ws://[fd00::20]:8766","peer":"fd00::20","port":8766,"allowed":true}
+  ]
+}

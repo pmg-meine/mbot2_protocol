@@ -16,15 +16,20 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = ROOT / "schemas"
 EXAMPLES = ROOT / "examples"
 BASE = "https://pmg-meine.github.io/mbot2_protocol/0.2.0/schemas/"
+CLASSROOM_BASE = "https://pmg-meine.github.io/mbot2_protocol/classroom/v1/"
+
+
+def parse_json(raw):
+    def unique(pairs):
+        if len(pairs) != len(dict(pairs)):
+            raise ValueError("Duplicate JSON key")
+        return dict(pairs)
+
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
 
 
 def load(path):
-    def unique(pairs):
-        if len(pairs) != len(dict(pairs)):
-            raise ValueError(f"Duplicate key in {path}")
-        return dict(pairs)
-
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+    return parse_json(path.read_bytes())
 
 
 def references(node):
@@ -38,7 +43,7 @@ def references(node):
             yield from references(child)
 
 
-class Protocol(unittest.TestCase):
+class Bundle(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.schemas = {p.relative_to(SCHEMAS).as_posix(): load(p) for p in SCHEMAS.rglob("*.json")}
@@ -52,11 +57,24 @@ class Protocol(unittest.TestCase):
         )
         cls.transitions = load(ROOT / "spec/upload-transitions.json")
 
+    def check_result(self, method, result):
+        api = method.split(".")[0]
+        if api == "session":
+            api = "broker"
+        ref = f"{BASE}{api}/api.json#/$defs/{method}.result"
+        Draft202012Validator({"$ref": ref}, registry=self.registry).validate(result)
+        if "pairing" in result:
+            self.assertTrue(bridge_destination_allowed(result["pairing"]["endpoint"]))
+
+
+class Protocol(Bundle):
     def test_schemas(self):
         for path, schema in self.schemas.items():
             with self.subTest(path=path):
                 self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
-                self.assertEqual(schema["$id"], BASE + path)
+                expected = (CLASSROOM_BASE + path.removeprefix("classroom/")
+                            if path.startswith("classroom/") else BASE + path)
+                self.assertEqual(schema["$id"], expected)
                 Draft202012Validator.check_schema(schema)
                 for ref in references(schema):
                     resolved = self.registry.resolver().lookup(urljoin(schema["$id"], ref))
@@ -143,15 +161,6 @@ class Protocol(unittest.TestCase):
         for before, after in load(EXAMPLES / "invalid/transitions.json"):
             self.assertIn(after, states)
             self.assertNotIn(after, self.transitions[before])
-
-    def check_result(self, method, result):
-        api = method.split(".")[0]
-        if api == "session":
-            api = "broker"
-        ref = f"{BASE}{api}/api.json#/$defs/{method}.result"
-        Draft202012Validator({"$ref": ref}, registry=self.registry).validate(result)
-        if "pairing" in result:
-            self.assertTrue(bridge_destination_allowed(result["pairing"]["endpoint"]))
 
     def test_scenarios(self):
         scenarios = {p.stem: load(p) for p in (EXAMPLES / "scenarios").glob("*.json")}
