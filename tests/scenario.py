@@ -14,8 +14,11 @@ class Scenario:
         self.session = None
         self.online = set()
         self.tokens = {}
+        self.endpoints = {}
         self.broker_limit = 1048576
         self.pairing = None
+        self.pairing_deadline = 0
+        self.now = 0
         self.scan = None
         self.discovered = set()
         self.connection = None
@@ -30,6 +33,7 @@ class Scenario:
         if "disconnect" in step:
             role = step["disconnect"]
             self.online.remove(role)
+            self.pairing = None
             self.initialized = False
             self.scan = self.subscription = None
             self.pending.clear()
@@ -47,7 +51,7 @@ class Scenario:
                 self.check.check_result(name, result)
                 self.success(name, params, result, source)
             elif name == "bridge.hello":
-                self.check.assertNotIn("0.1.0", params["versions"])
+                self.check.assertNotIn("0.2.0", params["versions"])
                 self.check.assertEqual(msg["error"]["code"], -32001)
             elif name == "program.upload.cancel":
                 self.check.assertEqual(msg["error"]["code"], -32016)
@@ -65,7 +69,21 @@ class Scenario:
             self.check.assertIn(participant, {"client", "bridge"})
             if name != "session.create":
                 self.check.assertEqual(params["sessionId"], self.session)
-            if name not in {"session.create", "session.join", "session.resume"}:
+            if name == "session.create":
+                self.check.assertEqual(sender, "client")
+                self.check.browser.validate(step["endpoint"])
+                self.endpoints[sender] = step["endpoint"]
+            elif name == "session.join":
+                self.check.assertEqual(sender, "bridge")
+                self.check.assertEqual(step["endpoint"], self.endpoints["bridge"])
+                self.check.assertTrue(
+                    self.pairing is not None and params["pairingToken"] == self.pairing
+                    and self.now < self.pairing_deadline,
+                    "-32012 invalid, spent or expired pairing credential",
+                )
+            elif name == "session.resume":
+                self.check.assertEqual(step["endpoint"], self.endpoints[sender])
+            else:
                 self.check.assertIn(participant, self.online)
         else:
             if self.session:
@@ -88,12 +106,10 @@ class Scenario:
             self.check.assertNotIn(r["resumeToken"], self.tokens.values())
             self.check.assertNotIn(sender, self.online)
             if name == "session.create":
-                self.check.assertEqual(sender, "client")
                 self.check.assertIsNone(self.session)
                 self.session = r["sessionId"]
                 self.broker_limit = r["maxMessageBytes"]
             elif name == "session.join":
-                self.check.assertEqual(sender, "bridge")
                 self.check.assertIn("client", self.online)
                 self.check.assertEqual(p["pairingToken"], self.pairing)
                 self.pairing = None
@@ -108,8 +124,11 @@ class Scenario:
             self.check.assertEqual(sender, "client")
             self.check.assertNotIn("bridge", self.tokens)
             self.check.assertEqual(r["pairing"]["sessionId"], self.session)
+            endpoint = r["pairing"]["endpoint"]
+            self.check.assertEqual(self.endpoints.setdefault("bridge", endpoint), endpoint)
             self.check.assertNotEqual(self.pairing, r["pairing"]["pairingToken"])
             self.pairing = r["pairing"]["pairingToken"]
+            self.pairing_deadline = self.now + r["pairing"]["expiresIn"]
         if name == "session.leave":
             self.online.remove(sender)
             del self.tokens[sender]
@@ -234,7 +253,8 @@ class Scenario:
         self.check.assertEqual(self.initialized, name not in {"termination", "incompatible"})
         required = {
             "monitor": "console.output", "discovery": "robot.connected", "pairing": "session.join",
-            "resume": "session.resume", "termination": "session.closed", "incompatible": "bridge.hello",
+            "resume": "session.resume", "resume-ws": "session.resume",
+            "termination": "session.closed", "incompatible": "bridge.hello",
         }
         if name in required:
             self.check.assertIn(required[name], self.methods)

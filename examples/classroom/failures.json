@@ -1,0 +1,67 @@
+[
+  {
+    "case":"browser on native listener", "listener":"native", "retry":false,
+    "request":{"jsonrpc":"2.0","id":"r1","method":"classroom.register","params":{"version":1,"kind":"browser"}},
+    "response":{"jsonrpc":"2.0","id":"r1","error":{"code":-32014,"message":"Wrong listener"}}
+  },
+  {
+    "case":"iPad on loopback listener", "listener":"browser", "retry":false,
+    "request":{"jsonrpc":"2.0","id":"r1","method":"classroom.register","params":{"version":1,"kind":"ipad","schoolId":"school-demo","roomId":"room-a"}},
+    "response":{"jsonrpc":"2.0","id":"r1","error":{"code":-32014,"message":"Wrong listener"}}
+  },
+  {
+    "case":"wrong room", "listener":"native", "retry":false,
+    "request":{"jsonrpc":"2.0","id":"r1","method":"classroom.register","params":{"version":1,"kind":"ipad","schoolId":"school-demo","roomId":"room-b"}},
+    "response":{"jsonrpc":"2.0","id":"r1","error":{"code":-32021,"message":"School or room mismatch"}}
+  },
+  {
+    "case":"wrong school", "listener":"native", "retry":false,
+    "request":{"jsonrpc":"2.0","id":"r1","method":"classroom.register","params":{"version":1,"kind":"ipad","schoolId":"other","roomId":"room-a"}},
+    "response":{"jsonrpc":"2.0","id":"r1","error":{"code":-32021,"message":"School or room mismatch"}}
+  },
+  {
+    "case":"unsupported registration version", "listener":"browser", "retry":false,
+    "request":{"jsonrpc":"2.0","id":"r1","method":"classroom.register","params":{"version":2,"kind":"browser"}},
+    "response":{"jsonrpc":"2.0","id":"r1","error":{"code":-32001,"message":"Unsupported classroom version"}}
+  },
+  {
+    "case":"legacy broker", "listener":"browser", "state":"legacy", "retry":false,
+    "request":{"jsonrpc":"2.0","id":"r1","method":"classroom.register","params":{"version":1,"kind":"browser"}},
+    "response":{"jsonrpc":"2.0","id":"r1","error":{"code":-32601,"message":"Unknown method"}}
+  },
+  {
+    "case":"no selected classroom", "listener":"browser", "state":"unavailable", "retry":true,
+    "request":{"jsonrpc":"2.0","id":"r1","method":"classroom.register","params":{"version":1,"kind":"browser"}},
+    "response":{"jsonrpc":"2.0","id":"r1","error":{"code":-32022,"message":"Classroom unavailable"}}
+  },
+  {
+    "case":"duplicate registration", "listener":"browser", "state":"registered", "retry":false,
+    "request":{"jsonrpc":"2.0","id":"r2","method":"classroom.register","params":{"version":1,"kind":"browser"}},
+    "response":{"jsonrpc":"2.0","id":"r2","error":{"code":-32018,"message":"Already registered"}}
+  },
+  {
+    "case":"registry full", "listener":"native", "state":"full", "retry":true,
+    "request":{"jsonrpc":"2.0","id":"r1","method":"classroom.register","params":{"version":1,"kind":"ipad","schoolId":"school-demo","roomId":"room-a"}},
+    "response":{"jsonrpc":"2.0","id":"r1","error":{"code":-32017,"message":"Capacity reached"}}
+  },
+  {
+    "case":"cannot pair on presence", "listener":"browser", "state":"registered", "retry":false,
+    "request":{"jsonrpc":"2.0","id":"r2","method":"session.create","params":{"versions":["0.2.0"]}},
+    "response":{"jsonrpc":"2.0","id":"r2","error":{"code":-32014,"message":"Presence only"}}
+  },
+  {
+    "case":"no roster access", "listener":"browser", "state":"registered", "retry":false,
+    "request":{"jsonrpc":"2.0","id":"r2","method":"classroom.roster","params":{}},
+    "response":{"jsonrpc":"2.0","id":"r2","error":{"code":-32014,"message":"Presence only"}}
+  },
+  {
+    "case":"no robot calls", "listener":"native", "state":"registered", "retry":false,
+    "request":{"jsonrpc":"2.0","id":"r2","method":"robot.getStatus","params":{}},
+    "response":{"jsonrpc":"2.0","id":"r2","error":{"code":-32014,"message":"Presence only"}}
+  },
+  {
+    "case":"missing room", "listener":"native", "retry":false,
+    "request":{"jsonrpc":"2.0","id":"r1","method":"classroom.register","params":{"version":1,"kind":"ipad","schoolId":"school-demo"}},
+    "response":{"jsonrpc":"2.0","id":"r1","error":{"code":-32602,"message":"Invalid parameters"}}
+  }
+]

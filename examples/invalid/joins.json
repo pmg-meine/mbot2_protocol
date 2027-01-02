@@ -1,0 +1,16 @@
+[
+  {
+    "case": "renewed credential at its expiry deadline",
+    "scenario": "resume-ws",
+    "steps": 4,
+    "elapsedSeconds": 120,
+    "joinIndex": 4
+  },
+  {
+    "case": "spent credential after bridge leave",
+    "scenario": "termination",
+    "steps": 12,
+    "elapsedSeconds": 1,
+    "joinIndex": 4
+  }
+]

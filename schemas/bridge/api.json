@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://pmg-meine.github.io/mbot2_protocol/0.1.0/schemas/bridge/api.json",
+  "$id": "https://pmg-meine.github.io/mbot2_protocol/0.2.0/schemas/bridge/api.json",
   "$defs": {
     "capabilities": {
       "type": "object",
@@ -54,7 +54,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "version": {"const": "0.1.0"},
+        "version": {"const": "0.2.0"},
         "component": {"$ref": "../common/types.json#/$defs/component"},
         "limits": {"$ref": "#/$defs/limits"},
         "capabilities": {"$ref": "#/$defs/capabilities"}

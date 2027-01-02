@@ -1,8 +1,8 @@
 {
-  "ws://room1.school.example:8766": {
+  "http://room1.school.example:8766": {
     "version": 1,
     "type": "mbot2-pairing",
-    "endpoint": "ws://room1.school.example:8766",
+    "endpoint": "http://room1.school.example:8766",
     "sessionId": "room-7",
     "pairingToken": "ZXhhbXBsZS1wYWlyaW5nLXRva2VuLTE",
     "expiresIn": 120

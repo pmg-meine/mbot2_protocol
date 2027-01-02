@@ -5,7 +5,7 @@
 One bridge has one physical robot slot across all clients and sessions.
 Reserve it atomically, including while connecting or reconnecting. Require
 the [robot feature](bridge.md). Discovery and active connections are
-mutually exclusive in 0.1.0.
+mutually exclusive in 0.2.0.
 
 | Client call | Behavior |
 | --- | --- |

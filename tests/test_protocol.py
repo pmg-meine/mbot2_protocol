@@ -1,6 +1,5 @@
 """Offline checks for the release bundle. Run with unittest discovery."""
 
-import ipaddress
 import json
 import re
 import unittest
@@ -10,21 +9,27 @@ from urllib.parse import urljoin, urlsplit
 from jsonschema import Draft202012Validator, ValidationError
 from referencing import Registry, Resource
 
+from endpoints import bridge_destination_allowed
 from scenario import Scenario
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = ROOT / "schemas"
 EXAMPLES = ROOT / "examples"
-BASE = "https://pmg-meine.github.io/mbot2_protocol/0.1.0/schemas/"
+BASE = "https://pmg-meine.github.io/mbot2_protocol/0.2.0/schemas/"
+CLASSROOM_BASE = "https://pmg-meine.github.io/mbot2_protocol/classroom/v1/"
+
+
+def parse_json(raw):
+    def unique(pairs):
+        if len(pairs) != len(dict(pairs)):
+            raise ValueError("Duplicate JSON key")
+        return dict(pairs)
+
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
 
 
 def load(path):
-    def unique(pairs):
-        if len(pairs) != len(dict(pairs)):
-            raise ValueError(f"Duplicate key in {path}")
-        return dict(pairs)
-
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+    return parse_json(path.read_bytes())
 
 
 def references(node):
@@ -38,23 +43,7 @@ def references(node):
             yield from references(child)
 
 
-def endpoint_allowed(endpoint):
-    """Literal checks only. Policy and DNS resolution belong to the transport."""
-    url = urlsplit(endpoint)
-    host = url.hostname
-    if not host or len(host) > 253 or host == "localhost" or host.endswith(".localhost"):
-        return False
-    try:
-        address = ipaddress.ip_address(host)
-    except ValueError:
-        # Reject numeric host aliases and noncanonical IPv4 syntax.
-        return host.rsplit(".", 1)[-1][0].isalpha()
-    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
-        address = address.ipv4_mapped
-    return not (address.is_loopback or address.is_unspecified or address.is_multicast or address.is_link_local)
-
-
-class Protocol(unittest.TestCase):
+class Bundle(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.schemas = {p.relative_to(SCHEMAS).as_posix(): load(p) for p in SCHEMAS.rglob("*.json")}
@@ -63,13 +52,29 @@ class Protocol(unittest.TestCase):
         )
         cls.message = Draft202012Validator(cls.schemas["message.json"], registry=cls.registry)
         cls.pairing = Draft202012Validator(cls.schemas["broker/pairing-v1.json"], registry=cls.registry)
+        cls.browser = Draft202012Validator(
+            {"$ref": BASE + "common/types.json#/$defs/browserEndpoint"}, registry=cls.registry
+        )
         cls.transitions = load(ROOT / "spec/upload-transitions.json")
 
+    def check_result(self, method, result):
+        api = method.split(".")[0]
+        if api == "session":
+            api = "broker"
+        ref = f"{BASE}{api}/api.json#/$defs/{method}.result"
+        Draft202012Validator({"$ref": ref}, registry=self.registry).validate(result)
+        if "pairing" in result:
+            self.assertTrue(bridge_destination_allowed(result["pairing"]["endpoint"]))
+
+
+class Protocol(Bundle):
     def test_schemas(self):
         for path, schema in self.schemas.items():
             with self.subTest(path=path):
                 self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
-                self.assertEqual(schema["$id"], BASE + path)
+                expected = (CLASSROOM_BASE + path.removeprefix("classroom/")
+                            if path.startswith("classroom/") else BASE + path)
+                self.assertEqual(schema["$id"], expected)
                 Draft202012Validator.check_schema(schema)
                 for ref in references(schema):
                     resolved = self.registry.resolver().lookup(urljoin(schema["$id"], ref))
@@ -81,18 +86,72 @@ class Protocol(unittest.TestCase):
                 self.assertFalse(self.message.is_valid(message))
 
     def test_pairing(self):
-        example = load(EXAMPLES / "pairing.json")
-        self.pairing.validate(example)
-        self.assertTrue(endpoint_allowed(example["endpoint"]))
+        for name in ("pairing", "pairing-ws"):
+            example = load(EXAMPLES / f"{name}.json")
+            self.pairing.validate(example)
+            self.assertTrue(bridge_destination_allowed(example["endpoint"]))
         for reason, payload in load(EXAMPLES / "invalid/pairing.json").items():
             with self.subTest(reason=reason):
                 self.assertFalse(self.pairing.is_valid(payload))
-        for host in ["192.168.10.11", "[fd00::33]", "room.example"]:
-            url = f"wss://{host}:8766"
-            self.pairing.validate(dict(example, endpoint=url))
-            self.assertTrue(endpoint_allowed(url))
-        for host in ["[0:0:0:0:0:0:0:1]", "[::ffff:7f00:1]", "1.2.3.999", "room.localhost", "127.1"]:
-            self.assertFalse(endpoint_allowed(f"wss://{host}:8766"))
+
+    def test_endpoints(self):
+        cases = load(EXAMPLES / "endpoints.json")
+        example = load(EXAMPLES / "pairing.json")
+        for endpoint, allowed in cases["browser"].items():
+            with self.subTest(browser=endpoint):
+                self.assertEqual(self.browser.is_valid(endpoint), allowed)
+        for endpoint, allowed in cases["bridge"].items():
+            with self.subTest(bridge=endpoint):
+                valid = self.pairing.is_valid(dict(example, endpoint=endpoint))
+                self.assertEqual(valid and bridge_destination_allowed(endpoint), allowed)
+
+    def test_connections(self):
+        example = load(EXAMPLES / "pairing.json")
+        for case in load(EXAMPLES / "connections.json"):
+            with self.subTest(connection=case):
+                endpoint = case["endpoint"]
+                self.pairing.validate(dict(example, endpoint=endpoint))
+                self.assertTrue(bridge_destination_allowed(endpoint))
+                self.assertEqual(bridge_destination_allowed(endpoint, case), case["allowed"])
+
+    def test_pairing_credentials(self):
+        for case in load(EXAMPLES / "invalid/joins.json"):
+            with self.subTest(case=case["case"]):
+                trace = load(EXAMPLES / "scenarios" / (case["scenario"] + ".json"))
+                scenario = Scenario(self, self.transitions)
+                for step in trace[:case["steps"]]:
+                    scenario.accept(step)
+                scenario.now += case["elapsedSeconds"]
+                join = trace[case["joinIndex"]]
+                join["message"]["id"] = "retry"
+                self.message.validate(join["message"])
+                with self.assertRaisesRegex(AssertionError, "-32012"):
+                    scenario.accept(join)
+
+    def test_transport_equivalence(self):
+        encrypted = load(EXAMPLES / "scenarios/resume.json")
+        plaintext = load(EXAMPLES / "scenarios/resume-ws.json")
+        for trace, suffix, scheme in [(encrypted, "", "wss"), (plaintext, "-ws", "ws")]:
+            self.assertTrue(trace[0]["endpoint"].startswith(scheme + "://"))
+            payload = load(EXAMPLES / f"pairing{suffix}.json")
+            self.assertTrue(payload["endpoint"].startswith(scheme + "://"))
+            self.assertEqual(trace[1]["message"]["result"]["pairing"], payload)
+            for step in trace:
+                step.pop("endpoint", None)
+                result = step.get("message", {}).get("result", {})
+                if "pairing" in result:
+                    del result["pairing"]["endpoint"]
+        self.assertEqual(encrypted, plaintext)
+
+    def test_independent_transports(self):
+        for name, browser in [("resume", "ws://127.0.0.1:8765"), ("resume-ws", "wss://localhost:8765")]:
+            with self.subTest(scenario=name, browser=browser):
+                trace = load(EXAMPLES / "scenarios" / (name + ".json"))
+                trace[0]["endpoint"] = browser
+                scenario = Scenario(self, self.transitions)
+                for step in trace:
+                    scenario.accept(step)
+                scenario.finish(name)
 
     def test_transition_table(self):
         states = self.schemas["program/api.json"]["$defs"]["status"]["properties"]["state"]["enum"]
@@ -103,19 +162,10 @@ class Protocol(unittest.TestCase):
             self.assertIn(after, states)
             self.assertNotIn(after, self.transitions[before])
 
-    def check_result(self, method, result):
-        api = method.split(".")[0]
-        if api == "session":
-            api = "broker"
-        ref = f"{BASE}{api}/api.json#/$defs/{method}.result"
-        Draft202012Validator({"$ref": ref}, registry=self.registry).validate(result)
-        if "pairing" in result:
-            self.assertTrue(endpoint_allowed(result["pairing"]["endpoint"]))
-
     def test_scenarios(self):
         scenarios = {p.stem: load(p) for p in (EXAMPLES / "scenarios").glob("*.json")}
         required = {
-            "local", "discovery", "monitor", "pairing", "resume", "termination", "incompatible",
+            "local", "discovery", "monitor", "pairing", "resume", "resume-ws", "termination", "incompatible",
             "upload-confirmed", "upload-unverified", "upload-interrupted", "upload-cancelled", "upload-rejected",
         }
         self.assertLessEqual(required, scenarios.keys())
@@ -155,6 +205,14 @@ class Protocol(unittest.TestCase):
                         scenario.accept(step)
 
     def test_documentation(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        cases = load(EXAMPLES / "endpoints.json")
+        deployments = re.findall(r"`(wss?://[^`]+)` \| `(wss?://[^`]+)`", readme)
+        self.assertGreaterEqual(len(deployments), 3)
+        for browser, bridge in deployments:
+            self.assertTrue(cases["browser"][browser])
+            self.assertTrue(cases["bridge"][bridge])
+
         docs = [*ROOT.glob("*.md"), *(ROOT / "spec").glob("*.md"), EXAMPLES / "README.md"]
         text = ""
         for path in docs:

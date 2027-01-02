@@ -1,0 +1,4 @@
+[
+  {"jsonrpc":"2.0","id":"r1","method":"classroom.register","params":{"version":1,"kind":"ipad","schoolId":"school-demo","roomId":"room-a"}},
+  {"jsonrpc":"2.0","id":"r1","result":{"version":1,"schoolId":"school-demo","roomId":"room-a","roomName":"Computerraum A"}}
+]

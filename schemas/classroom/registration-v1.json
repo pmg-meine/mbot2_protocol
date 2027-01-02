@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pmg-meine.github.io/mbot2_protocol/classroom/v1/registration-v1.json",
+  "type": "object",
+  "required": ["jsonrpc", "id"],
+  "properties": {
+    "jsonrpc": {"const": "2.0"},
+    "id": {"$ref": "https://pmg-meine.github.io/mbot2_protocol/0.2.0/schemas/common/types.json#/$defs/id"}
+  },
+  "oneOf": [
+    {
+      "required": ["method", "params"],
+      "properties": {
+        "method": {"const": "classroom.register"},
+        "params": {"oneOf": [{"$ref": "#/$defs/browser"}, {"$ref": "#/$defs/ipad"}]}
+      }
+    },
+    {"required": ["result"], "properties": {"result": {"$ref": "#/$defs/result"}}},
+    {"required": ["error"], "properties": {"error": {"$ref": "#/$defs/error"}}}
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "browser": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "kind"],
+      "properties": {"version": {"const": 1}, "kind": {"const": "browser"}}
+    },
+    "ipad": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "kind", "schoolId", "roomId"],
+      "properties": {
+        "version": {"const": 1},
+        "kind": {"const": "ipad"},
+        "schoolId": {"$ref": "school-v1.json#/$defs/id"},
+        "roomId": {"$ref": "school-v1.json#/$defs/id"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "schoolId", "roomId", "roomName"],
+      "properties": {
+        "version": {"const": 1},
+        "schoolId": {"$ref": "school-v1.json#/$defs/id"},
+        "roomId": {"$ref": "school-v1.json#/$defs/id"},
+        "roomName": {"$ref": "school-v1.json#/$defs/name"}
+      }
+    },
+    "error": {
+      "type": "object", "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": {"enum": [-32600, -32601, -32602, -32603, -32001, -32014, -32017, -32018, -32021, -32022]},
+        "message": {"type": "string", "minLength": 1, "maxLength": 256}
+      }
+    }
+  }
+}

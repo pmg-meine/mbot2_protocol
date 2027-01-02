@@ -1,0 +1,20 @@
+[
+  ["start", 0],
+  ["refused", 2],
+  ["timeout", 5],
+  [-32022, 10],
+  [-32017, 15],
+  ["refused", 15],
+  ["registered", null],
+  ["lost", 0],
+  ["refused", 2],
+  [-32021, null],
+  ["networkChanged", null],
+  ["corrected", 0],
+  ["denied", null],
+  ["networkChanged", null],
+  ["corrected", 0],
+  ["registered", null],
+  ["optOut", null],
+  ["networkChanged", null]
+]

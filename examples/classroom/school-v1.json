@@ -1,0 +1,11 @@
+{
+  "type": "mbot2-school",
+  "version": 1,
+  "id": "school-demo",
+  "name": "Demo School",
+  "wifi_ssids": ["Demo-Students", "Demo-Staff"],
+  "classrooms": [
+    {"id": "room-a", "name": "Computerraum A", "broker": "ws://10.10.1.20:8766"},
+    {"id": "room-b", "name": "Computerraum B", "broker": "ws://10.10.1.21:8766"}
+  ]
+}
